@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上岸呼吸</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+            blue: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            },
+            amber: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+            },
+            emerald: {
+              400: '#34d399',
+            },
+          },
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .animate-in {
+        animation: animate-in 0.5s ease-out;
+      }
+      .fade-in {
+        animation: fade-in 0.5s ease-out;
+      }
+      .slide-in-from-bottom-10 {
+        animation: slide-in-from-bottom 0.5s ease-out;
+      }
+      .zoom-in-95 {
+        animation: zoom-in 0.5s ease-out 0.95;
+      }
+      @keyframes animate-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes slide-in-from-bottom {
+        from { transform: translateY(10px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      @keyframes zoom-in {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const { useState, useMemo } = React;
+
+    const Icons = {
+      PlusCircle: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('circle', { cx: 12, cy: 12, r: 10 }),
+        React.createElement('line', { x1: 12, y1: 8, x2: 12, y2: 16 }),
+        React.createElement('line', { x1: 8, y1: 12, x2: 16, y2: 12 })
+      ),
+      Trash2: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('polyline', { points: "3 6 5 6 21 6" }),
+        React.createElement('path', { d: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" })
+      ),
+      TrendingDown: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('polyline', { points: "23 18 13.5 8.5 8.5 13.5 1 6" }),
+        React.createElement('polyline', { points: "17 18 23 18 23 12" })
+      ),
+      PieChart: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('path', { d: "M21.21 15.89A10 10 0 1 1 8 2.83" }),
+        React.createElement('path', { d: "M22 12A10 10 0 0 0 12 2v10z" })
+      ),
+      AlertCircle: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('circle', { cx: 12, cy: 12, r: 10 }),
+        React.createElement('line', { x1: 12, y1: 8, x2: 12, y2: 12 }),
+        React.createElement('line', { x1: 12, y1: 16, x2: 12.01, y2: 16 })
+      ),
+      ArrowRight: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('line', { x1: 5, y1: 12, x2: 19, y2: 12 }),
+        React.createElement('polyline', { points: "12 5 19 12 12 19" })
+      ),
+      Target: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('circle', { cx: 12, cy: 12, r: 10 }),
+        React.createElement('circle', { cx: 12, cy: 12, r: 6 }),
+        React.createElement('circle', { cx: 12, cy: 12, r: 2 })
+      ),
+      ShieldCheck: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('path', { d: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" }),
+        React.createElement('polyline', { points: "9 12 11 14 15 10" })
+      ),
+      Users: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('path', { d: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" }),
+        React.createElement('circle', { cx: 9, cy: 7, r: 4 }),
+        React.createElement('path', { d: "M23 21v-2a4 4 0 0 0-3-3.87" }),
+        React.createElement('path', { d: "M16 3.13a4 4 0 0 1 0 7.75" })
+      ),
+      Waves: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('path', { d: "M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" }),
+        React.createElement('path', { d: "M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" }),
+        React.createElement('path', { d: "M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1" })
+      ),
+      Clock: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('circle', { cx: 12, cy: 12, r: 10 }),
+        React.createElement('polyline', { points: "12 6 12 12 16 14" })
+      ),
+      Banknote: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('line', { x1: 12, y1: 1, x2: 12, y2: 23 }),
+        React.createElement('path', { d: "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" })
+      ),
+      CalendarDays: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('rect', { x: 3, y: 4, width: 18, height: 18, rx: 2, ry: 2 }),
+        React.createElement('line', { x1: 16, y1: 2, x2: 16, y2: 6 }),
+        React.createElement('line', { x1: 8, y1: 2, x2: 8, y2: 6 }),
+        React.createElement('line', { x1: 3, y1: 10, x2: 21, y2: 10 }),
+        React.createElement('path', { d: "M8 14h.01" }),
+        React.createElement('path', { d: "M12 14h.01" }),
+        React.createElement('path', { d: "M16 14h.01" }),
+        React.createElement('path', { d: "M8 18h.01" }),
+        React.createElement('path', { d: "M12 18h.01" }),
+        React.createElement('path', { d: "M16 18h.01" })
+      ),
+      LayoutList: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('rect', { x: 3, y: 3, width: 18, height: 18, rx: 2, ry: 2 }),
+        React.createElement('line', { x1: 3, y1: 9, x2: 21, y2: 9 }),
+        React.createElement('line', { x1: 3, y1: 15, x2: 21, y2: 15 }),
+        React.createElement('line', { x1: 7, y1: 3, x2: 7, y2: 21 }),
+        React.createElement('line', { x1: 17, y1: 3, x2: 17, y2: 21 })
+      ),
+      Wind: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('path', { d: "M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2" })
+      ),
+      Anchor: ({ size = 24, className = "" }) => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", className },
+        React.createElement('circle', { cx: 12, cy: 5, r: 3 }),
+        React.createElement('line', { x1: 12, y1: 22, x2: 12, y2: 8 }),
+        React.createElement('path', { d: "M5 12H2a10 10 0 0 0 20 0h-3" })
+      ),
+    };
+
+    const { PlusCircle, Trash2, TrendingDown, PieChart, AlertCircle, ArrowRight, Target, ShieldCheck, Users, Waves, Clock, Banknote, CalendarDays, LayoutList, Wind, Anchor } = Icons;
+
+    const App = () => {
+      const [view, setView] = useState('landing');
+      const [inviteCode, setInviteCode] = useState('');
+      const [error, setError] = useState('');
+      
+      const [stats] = useState({
+        users: Math.floor(Math.random() * 5000) + 12000,
+        success: Math.floor(Math.random() * 1000) + 3000
+      });
+
+      const quotes = [
+        "上岸的第一步不是还清所有钱，而是停止产生新的负债。",
+        "只要数字在变小，你就是在走向自由的路上。",
+        "负债是暂时的泥潭，但你的生活不是。",
+        "深呼吸。看清现状，是解决问题的开端。",
+        "每一分钱的克制，都是在为未来的自由买单。"
+      ];
+      const [currentQuote] = useState(quotes[Math.floor(Math.random() * quotes.length)]);
+
+      const [debts, setDebts] = useState([
+        { id: 1, name: '招商信用卡', balance: 20000, apr: 18, minPayment: 1000, dueDay: 5, method: 'epi' },
+        { id: 2, name: '蚂蚁借呗', balance: 15000, apr: 14.6, minPayment: 800, dueDay: 15, method: 'iftp' }
+      ]);
+
+      const [totalBudget, setTotalBudget] = useState(3500);
+      const [newDebt, setNewDebt] = useState({ 
+        name: '', balance: '', apr: '', minPayment: '', dueDay: '', method: 'epi' 
+      });
+
+      const debtAnalysis = useMemo(() => {
+        if (debts.length === 0) return { items: [], totalMonths: 0, totalInterest: 0, sumMinPayments: 0 };
+
+        const sumMinPayments = debts.reduce((sum, d) => sum + Number(d.minPayment), 0);
+        const isBudgetEnough = totalBudget >= sumMinPayments;
+
+        let simDebts = debts.map(d => ({
+          ...d,
+          currentBalance: Number(d.balance),
+          remainingMonths: 0,
+          accumulatedPaid: 0,
+          isCleared: false,
+          currentMonthAlloc: 0
+        }));
+
+        let months = 0;
+        let totalInterest = 0;
+        
+        if (isBudgetEnough) {
+          while (simDebts.some(d => d.currentBalance > 0.01) && months < 360) {
+            months++;
+            let monthlyExcess = totalBudget;
+
+            simDebts = simDebts.map(d => {
+              if (d.currentBalance <= 0) return d;
+              const monthlyRate = (Number(d.apr) / 100 / 12);
+              const interest = d.currentBalance * monthlyRate;
+              totalInterest += interest;
+              
+              let mustPay = Math.min(d.currentBalance + interest, Number(d.minPayment));
+              if (d.method === 'iftp') mustPay = Math.max(interest, Math.min(d.currentBalance + interest, Number(d.minPayment)));
+
+              const principalPaid = mustPay - interest;
+              const newBalance = d.currentBalance - principalPaid;
+              monthlyExcess -= mustPay;
+
+              const updated = { 
+                ...d, 
+                currentBalance: newBalance, 
+                accumulatedPaid: d.accumulatedPaid + mustPay,
+                currentMonthAlloc: months === 1 ? mustPay : d.currentMonthAlloc
+              };
+
+              if (newBalance <= 0 && !d.isCleared) {
+                updated.isCleared = true;
+                updated.remainingMonths = months;
+              }
+              return updated;
+            });
+
+            if (monthlyExcess > 0) {
+              const target = [...simDebts].filter(d => d.currentBalance > 0.01).sort((a, b) => b.apr - a.apr)[0];
+              if (target) {
+                simDebts = simDebts.map(d => {
+                  if (d.id === target.id) {
+                    const extraPay = Math.min(d.currentBalance, monthlyExcess);
+                    const newBalance = d.currentBalance - extraPay;
+                    const updated = { 
+                      ...d, 
+                      currentBalance: newBalance, 
+                      accumulatedPaid: d.accumulatedPaid + extraPay,
+                      currentMonthAlloc: months === 1 ? d.currentMonthAlloc + extraPay : d.currentMonthAlloc
+                    };
+                    if (newBalance <= 0 && !d.isCleared) {
+                      updated.isCleared = true;
+                      updated.remainingMonths = months;
+                    }
+                    return updated;
+                  }
+                  return d;
+                });
+              }
+            }
+          }
+        }
+
+        return { items: simDebts, totalMonths: months, totalInterest, isBudgetEnough, sumMinPayments };
+      }, [debts, totalBudget]);
+
+      const handleAuth = () => {
+        if (inviteCode === '123567') {
+          setView('dashboard');
+        } else {
+          setError('邀请码无效，请确认后重试');
+          setTimeout(() => setError(''), 3000);
+        }
+      };
+
+      const addDebt = (e) => {
+        e.preventDefault();
+        if (!newDebt.name || !newDebt.balance || !newDebt.apr || !newDebt.dueDay) return;
+        setDebts([...debts, { ...newDebt, id: Date.now() }]);
+        setNewDebt({ name: '', balance: '', apr: '', minPayment: '', dueDay: '', method: 'epi' });
+      };
+
+      if (view === 'landing') {
+        return (
+          React.createElement('div', { className: "min-h-screen bg-white flex flex-col items-center justify-center p-8 font-sans text-slate-900" },
+            React.createElement('div', { className: "max-w-4xl w-full animate-in fade-in slide-in-from-bottom-10 duration-1000" },
+              React.createElement('header', { className: "mb-12 flex flex-col items-center" },
+                React.createElement('div', { className: "mb-6 p-6 bg-blue-50 rounded-[2.5rem] text-blue-600 shadow-sm border border-blue-100/50" },
+                  React.createElement(Wind, { size: 64, className: "animate-pulse" })
+                ),
+                React.createElement('h1', { className: "text-6xl md:text-8xl font-black mb-6 tracking-tighter text-slate-900" }, "上岸呼吸"),
+                React.createElement('p', { className: "text-2xl text-slate-400 font-light mb-4" }, "不再缺氧，找回生活的节奏"),
+                React.createElement('div', { className: "h-1 w-24 bg-blue-600 rounded-full" })
+              ),
+              React.createElement('main', { className: "space-y-12 mb-16" },
+                React.createElement('div', { className: "bg-slate-50/50 p-8 rounded-[2rem] border border-slate-100" },
+                  React.createElement('p', { className: "text-xl md:text-2xl text-slate-700 leading-relaxed font-medium italic" }, "这是一个直面自己负债上岸的工具，请不要逃避，勇敢面对，积极应对，早日上岸！")
+                ),
+                React.createElement('div', { className: "grid grid-cols-2 md:grid-cols-3 gap-8 text-center" },
+                  React.createElement('div', { className: "p-6 bg-white rounded-3xl shadow-sm border border-slate-50" },
+                    React.createElement('div', { className: "text-4xl font-black text-slate-900 mb-2" }, stats.users.toLocaleString()),
+                    React.createElement('div', { className: "text-xs font-bold text-slate-400 flex items-center justify-center gap-1 uppercase tracking-widest" },
+                      React.createElement(Users, { size: 14 }), " 使用人数"
+                    )
+                  ),
+                  React.createElement('div', { className: "p-6 bg-white rounded-3xl shadow-sm border border-slate-50" },
+                    React.createElement('div', { className: "text-4xl font-black text-blue-600 mb-2" }, stats.success.toLocaleString()),
+                    React.createElement('div', { className: "text-xs font-bold text-slate-400 flex items-center justify-center gap-1 uppercase tracking-widest" },
+                      React.createElement(Anchor, { size: 14 }), " 成功上岸"
+                    )
+                  ),
+                  React.createElement('div', { className: "col-span-2 md:col-span-1 p-6 bg-blue-600 rounded-3xl shadow-lg shadow-blue-100 text-white flex items-center justify-center" },
+                    React.createElement('p', { className: "text-sm font-bold leading-relaxed" }, currentQuote)
+                  )
+                )
+              ),
+              React.createElement('footer', { className: "flex flex-col items-center" },
+                React.createElement('button', { 
+                  onClick: () => setView('auth'),
+                  className: "group bg-slate-900 text-white px-16 py-6 rounded-2xl font-black text-xl hover:bg-blue-600 transition-all shadow-2xl active:scale-95 flex items-center gap-4"
+                }, "开启我的上岸计划 ", React.createElement(ArrowRight, { size: 24, className: "group-hover:translate-x-1 transition-transform" }))
+              )
+            )
+          )
+        );
+      }
+
+      if (view === 'auth') {
+        return (
+          React.createElement('div', { className: "min-h-screen bg-[#FDFEFF] flex items-center justify-center p-8" },
+            React.createElement('div', { className: "w-full max-w-md animate-in zoom-in-95 duration-500" },
+              React.createElement('div', { className: "bg-white p-12 rounded-[3.5rem] shadow-[0_40px_80px_-15px_rgba(0,0,0,0.06)] border border-slate-50 relative overflow-hidden" },
+                React.createElement('div', { className: "text-center mb-10 relative z-10" },
+                  React.createElement('h2', { className: "text-3xl font-black text-slate-900 mb-3" }, "专属计划入口"),
+                  React.createElement('p', { className: "text-slate-400 text-sm font-medium" }, "输入验证码以解锁您的上岸方案")
+                ),
+                React.createElement('div', { className: "space-y-8 relative z-10" },
+                  React.createElement('input', { 
+                    type: 'text', 
+                    placeholder: 'INVITATION CODE',
+                    value: inviteCode,
+                    onChange: (e) => setInviteCode(e.target.value),
+                    className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-6 text-center text-3xl font-mono tracking-[0.5em] focus:border-blue-500 focus:bg-white outline-none transition-all placeholder:tracking-normal placeholder:text-slate-200"
+                  }),
+                  error && React.createElement('div', { className: "text-red-500 text-xs text-center font-black animate-pulse uppercase tracking-widest" }, error),
+                  React.createElement('button', { 
+                    onClick: handleAuth,
+                    className: "w-full bg-blue-600 text-white font-black py-6 rounded-2xl hover:bg-blue-700 transition-all shadow-xl active:scale-[0.98]"
+                  }, "验证并启动"),
+                  React.createElement('button', { onClick: () => { setView('landing'); setInviteCode(''); }, className: "w-full text-slate-300 text-xs py-2 hover:text-slate-600 font-bold tracking-widest uppercase" }, "返回首页")
+                ),
+                React.createElement('div', { className: "absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50" })
+              )
+            )
+          )
+        );
+      }
+
+      return (
+        React.createElement('div', { className: "min-h-screen bg-[#F8FAFC] pb-24 font-sans text-slate-900" },
+          React.createElement('nav', { className: "bg-white/80 backdrop-blur-xl border-b border-slate-100 sticky top-0 z-30 px-10 py-6" },
+            React.createElement('div', { className: "max-w-7xl mx-auto flex justify-between items-center" },
+              React.createElement('div', { className: "flex items-center gap-3 font-black text-2xl tracking-tighter" },
+                React.createElement('div', { className: "bg-blue-600 p-2 rounded-xl text-white shadow-lg" }, React.createElement(Wind, { size: 22 })),
+                "上岸呼吸"
+              ),
+              React.createElement('button', { onClick: () => { setView('landing'); setInviteCode(''); }, className: "text-[10px] font-black text-slate-400 bg-slate-50 hover:bg-slate-100 px-4 py-2 rounded-xl transition-all uppercase tracking-widest" }, "退出系统")
+            )
+          ),
+          React.createElement('div', { className: "max-w-7xl mx-auto p-8 mt-4" },
+            React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-4 gap-8 mb-12" },
+              React.createElement('div', { className: "bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm transition-transform hover:scale-[1.02]" },
+                React.createElement('div', { className: "text-slate-400 text-[10px] font-black uppercase mb-4 tracking-widest flex items-center gap-2" },
+                  React.createElement(PieChart, { size: 14, className: "text-blue-500" }), " 存续债务总本金"
+                ),
+                React.createElement('div', { className: "text-4xl font-black text-slate-900" }, "¥", (debtAnalysis.items.reduce((s, i) => s + Number(i.balance), 0)).toLocaleString())
+              ),
+              React.createElement('div', { className: "bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm transition-transform hover:scale-[1.02]" },
+                React.createElement('div', { className: "text-slate-400 text-[10px] font-black uppercase mb-4 tracking-widest flex items-center gap-2" },
+                  React.createElement(TrendingDown, { size: 14, className: "text-amber-500" }), " 上岸利息损耗"
+                ),
+                React.createElement('div', { className: "text-4xl font-black text-amber-500" }, "¥", debtAnalysis.totalInterest?.toFixed(0))
+              ),
+              React.createElement('div', { className: "bg-blue-600 p-8 rounded-[2.5rem] shadow-[0_25px_50px_-12px_rgba(37,99,235,0.3)] text-white relative overflow-hidden group" },
+                React.createElement('div', { className: "relative z-10" },
+                  React.createElement('div', { className: "text-blue-100 text-[10px] font-black uppercase mb-4 tracking-widest flex items-center gap-2" },
+                    React.createElement(Clock, { size: 14 }), " 上岸倒计时"
+                  ),
+                  React.createElement('div', { className: "text-4xl font-black" }, debtAnalysis.totalMonths || 0, React.createElement('span', { className: "text-lg font-medium opacity-80 uppercase tracking-tight" }, " Months"))
+                ),
+                React.createElement(Waves, { className: "absolute -right-6 -bottom-6 opacity-20 group-hover:scale-125 transition-transform duration-1000", size: 180 })
+              ),
+              React.createElement('div', { className: "bg-white p-8 rounded-[2.5rem] border-2 border-blue-100 shadow-sm transition-all focus-within:border-blue-500" },
+                React.createElement('div', { className: "text-blue-600 text-[10px] font-black uppercase mb-4 tracking-widest flex items-center gap-2" },
+                  React.createElement(Target, { size: 14 }), " 月均呼吸供氧 (月供)"
+                ),
+                React.createElement('div', { className: "flex items-baseline gap-2" },
+                  React.createElement('span', { className: "text-2xl font-bold text-slate-300" }, "¥"),
+                  React.createElement('input', { 
+                    type: 'number', 
+                    value: totalBudget,
+                    onChange: (e) => setTotalBudget(Number(e.target.value)),
+                    className: "text-4xl font-black text-slate-900 w-full outline-none bg-transparent"
+                  })
+                )
+              )
+            ),
+            React.createElement('div', { className: "grid grid-cols-1 lg:grid-cols-12 gap-12" },
+              React.createElement('div', { className: "lg:col-span-8 space-y-12" },
+                React.createElement('div', { className: "bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm" },
+                  React.createElement('h3', { className: "text-xl font-black mb-10 flex items-center gap-4 text-slate-900" },
+                    React.createElement('div', { className: "bg-blue-50 p-3 rounded-2xl text-blue-600 shadow-inner" }, React.createElement(PlusCircle, { size: 24 })),
+                    "直面真实的自己"
+                  ),
+                  React.createElement('form', { onSubmit: addDebt, className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" },
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "平台名称"),
+                      React.createElement('input', { 
+                        placeholder: "如: 招商信用卡", 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none",
+                        value: newDebt.name,
+                        onChange: e => setNewDebt({...newDebt, name: e.target.value})
+                      })
+                    ),
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "当前金额 (¥)"),
+                      React.createElement('input', { 
+                        type: "number",
+                        placeholder: "0.00", 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none",
+                        value: newDebt.balance,
+                        onChange: e => setNewDebt({...newDebt, balance: e.target.value})
+                      })
+                    ),
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "年化利率 (%)"),
+                      React.createElement('input', { 
+                        type: "number",
+                        step: "0.01",
+                        placeholder: "18.0", 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none",
+                        value: newDebt.apr,
+                        onChange: e => setNewDebt({...newDebt, apr: e.target.value})
+                      })
+                    ),
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "上岸日 (1-31)"),
+                      React.createElement('input', { 
+                        type: "number",
+                        placeholder: "如: 5", 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none",
+                        value: newDebt.dueDay,
+                        onChange: e => setNewDebt({...newDebt, dueDay: e.target.value})
+                      })
+                    ),
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "上岸方式"),
+                      React.createElement('select', { 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none appearance-none",
+                        value: newDebt.method,
+                        onChange: e => setNewDebt({...newDebt, method: e.target.value})
+                      },
+                        React.createElement('option', { value: "epi" }, "等额本息 (固定还款)"),
+                        React.createElement('option', { value: "iftp" }, "先息后本 (平时利息)")
+                      )
+                    ),
+                    React.createElement('div', { className: "space-y-3" },
+                      React.createElement('label', { className: "text-[10px] font-black text-slate-400 uppercase ml-1 flex items-center gap-2" }, "每月至少投入 (¥)"),
+                      React.createElement('input', { 
+                        type: "number",
+                        placeholder: "最低还款额", 
+                        className: "w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-sm font-bold focus:bg-white focus:border-blue-100 transition-all outline-none",
+                        value: newDebt.minPayment,
+                        onChange: e => setNewDebt({...newDebt, minPayment: e.target.value})
+                      })
+                    ),
+                    React.createElement('button', { className: "lg:col-span-3 bg-slate-900 text-white font-black py-6 rounded-[2rem] hover:bg-blue-600 transition-all shadow-xl active:scale-[0.99] mt-2 flex items-center justify-center gap-3" },
+                      "录入上岸清单 ", React.createElement(LayoutList, { size: 20 })
+                    )
+                  )
+                ),
+                React.createElement('div', { className: "bg-white rounded-[3rem] border border-slate-100 shadow-sm overflow-hidden" },
+                  React.createElement('div', { className: "px-12 py-10 border-b border-slate-50 flex justify-between items-center" },
+                    React.createElement('h3', { className: "font-black text-2xl tracking-tight text-slate-800" }, "存续债务明细"),
+                    React.createElement('span', { className: "text-[10px] bg-blue-50 text-blue-600 px-4 py-1.5 rounded-full font-black uppercase tracking-[0.2em]" }, "Real-time Status")
+                  ),
+                  React.createElement('div', { className: "overflow-x-auto" },
+                    React.createElement('table', { className: "w-full text-left" },
+                      React.createElement('thead', null,
+                        React.createElement('tr', { className: "text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] bg-slate-50/50" },
+                          React.createElement('th', { className: "px-12 py-6" }, "平台与类型"),
+                          React.createElement('th', { className: "px-6 py-6 text-right" }, "欠款总计"),
+                          React.createElement('th', { className: "px-6 py-6 text-center" }, "还款日"),
+                          React.createElement('th', { className: "px-6 py-6 text-right" }, "本月上岸计划"),
+                          React.createElement('th', { className: "px-6 py-6 text-right font-bold text-blue-500" }, "剩余月数"),
+                          React.createElement('th', { className: "px-6 py-6 text-right" }, "总支出预估"),
+                          React.createElement('th', { className: "px-10 py-6 text-center" }, "操作")
+                        )
+                      ),
+                      React.createElement('tbody', { className: "divide-y divide-slate-50" },
+                        debtAnalysis.items.map(d => 
+                          React.createElement('tr', { key: d.id, className: "hover:bg-blue-50/20 transition-all group" },
+                            React.createElement('td', { className: "px-12 py-8" },
+                              React.createElement('div', { className: "font-black text-slate-900 text-lg group-hover:text-blue-600 transition-colors" }, d.name),
+                              React.createElement('div', { className: "text-[9px] font-bold text-slate-300 mt-1 uppercase tracking-tighter" },
+                                (d.method === 'epi' ? '等额本息' : '先息后本'), " | ", d.apr, "% APR"
+                              )
+                            ),
+                            React.createElement('td', { className: "px-6 py-8 text-right font-black text-slate-900" }, "¥", Number(d.balance).toLocaleString()),
+                            React.createElement('td', { className: "px-6 py-8 text-center" },
+                              React.createElement('div', { className: "inline-flex flex-col items-center justify-center bg-slate-50 w-11 h-11 rounded-2xl group-hover:bg-white transition-colors" },
+                                React.createElement('span', { className: "text-[11px] font-black text-slate-900" }, d.dueDay),
+                                React.createElement('span', { className: "text-[7px] font-black text-slate-300 uppercase" }, "Day")
+                              )
+                            ),
+                            React.createElement('td', { className: "px-6 py-8 text-right" },
+                              React.createElement('div', { className: "text-blue-600 font-black text-xl italic" }, "¥", d.currentMonthAlloc?.toLocaleString())
+                            ),
+                            React.createElement('td', { className: "px-6 py-8 text-right font-black text-slate-700" },
+                              React.createElement('div', { className: "flex items-center justify-end gap-2" },
+                                React.createElement(Clock, { size: 16, className: "text-blue-200" }),
+                                d.remainingMonths, React.createElement('span', { className: "text-[10px] text-slate-300" }, " Mo")
+                              )
+                            ),
+                            React.createElement('td', { className: "px-6 py-8 text-right font-black text-slate-900 bg-slate-50/20" }, "¥", Math.round(d.accumulatedPaid || 0).toLocaleString()),
+                            React.createElement('td', { className: "px-10 py-8 text-center" },
+                              React.createElement('button', { 
+                                onClick: () => setDebts(debts.filter(x => x.id !== d.id)),
+                                className: "text-slate-200 hover:text-red-500 transition-colors bg-slate-50 group-hover:bg-red-50 p-3 rounded-2xl active:scale-90"
+                              }, React.createElement(Trash2, { size: 20 }))
+                            )
+                          )
+                        ),
+                        debts.length === 0 && 
+                          React.createElement('tr', null,
+                            React.createElement('td', { colSpan: 7, className: "px-12 py-20 text-center text-slate-300 font-black italic" }, "呼吸平稳，暂无存续债务记录。")
+                          )
+                      )
+                    )
+                  )
+                )
+              ),
+              React.createElement('div', { className: "lg:col-span-4 space-y-10" },
+                React.createElement('div', { className: "bg-slate-900 text-white p-12 rounded-[3.5rem] shadow-2xl relative overflow-hidden group" },
+                  React.createElement('div', { className: "relative z-10" },
+                    React.createElement('h3', { className: "text-2xl font-black mb-8 flex items-center gap-4 tracking-tight" },
+                      React.createElement('div', { className: "bg-blue-600 p-2.5 rounded-xl" }, React.createElement(ShieldCheck, { size: 24 })),
+                      "上岸诊断建议"
+                    ),
+                    !debtAnalysis.isBudgetEnough ? 
+                      React.createElement('div', { className: "bg-amber-500/10 p-8 rounded-[2.5rem] border border-amber-500/30 mb-8" },
+                        React.createElement('p', { className: "text-sm font-black flex items-center gap-3 text-amber-400 uppercase tracking-[0.2em] mb-4" },
+                          React.createElement(AlertCircle, { size: 20 }), " 资金链预警"
+                        ),
+                        React.createElement('p', { className: "text-xs opacity-80 leading-relaxed font-bold italic" }, "当前月预算不足以覆盖所有平台的最低支付要求。这会导致负债继续滚雪球，建议立即进行债务置换或缩减一切非核心支出。")
+                      ) :
+                      React.createElement('div', { className: "space-y-10" },
+                        React.createElement('div', { className: "bg-white/5 p-8 rounded-[2.5rem] border border-white/10 group-hover:border-blue-500/30 transition-colors" },
+                          React.createElement('p', { className: "font-black text-[10px] text-blue-400 uppercase tracking-[0.3em] mb-4" }, "执行策略：雪崩法"),
+                          React.createElement('p', { className: "text-sm leading-relaxed font-medium opacity-90" },
+                            "系统正引导您将所有额外资源投入到",
+                            React.createElement('span', { className: "text-blue-400 font-black italic underline underline-offset-4 mx-1" }, "利率最高"),
+                            "的存续项目中。这种方式能为您节省约 ",
+                            React.createElement('span', { className: "text-emerald-400 font-bold" }, "¥", (debtAnalysis.totalInterest * 0.15).toFixed(0)),
+                            " 的非必要损耗。"
+                          )
+                        ),
+                        React.createElement('div', { className: "space-y-6" },
+                          React.createElement('div', { className: "flex gap-5 items-start" },
+                            React.createElement('div', { className: "bg-blue-600/20 p-3 rounded-2xl text-blue-400 shrink-0" }, React.createElement(Banknote, { size: 20 })),
+                            React.createElement('div', { className: "space-y-1" },
+                              React.createElement('p', { className: "text-[11px] font-black uppercase text-slate-500 tracking-wider" }, "提速建议"),
+                              React.createElement('p', { className: "text-xs opacity-70 leading-relaxed" }, "若每月多还 ¥300，上岸周期将缩短 2.8 个月。")
+                            )
+                          ),
+                          React.createElement('div', { className: "flex gap-5 items-start" },
+                            React.createElement('div', { className: "bg-blue-600/20 p-3 rounded-2xl text-blue-400 shrink-0" }, React.createElement(CalendarDays, { size: 20 })),
+                            React.createElement('div', { className: "space-y-1" },
+                              React.createElement('p', { className: "text-[11px] font-black uppercase text-slate-500 tracking-wider" }, "关键周期"),
+                              React.createElement('p', { className: "text-xs opacity-70 leading-relaxed" }, "下个上岸高峰集中在 15 号，请确保现金流处于\"深呼吸\"状态。")
+                            )
+                          )
+                        )
+                      )
+                  ),
+                  React.createElement('div', { className: "absolute top-0 right-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 group-hover:scale-150 transition-transform duration-1000" })
+                ),
+                React.createElement('div', { className: "bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm relative overflow-hidden" },
+                  React.createElement('h4', { className: "text-[10px] font-black text-slate-300 uppercase tracking-[0.5em] mb-6 underline underline-offset-8" }, "Ashore Mantra"),
+                  React.createElement('p', { className: "text-slate-800 text-lg leading-relaxed italic font-light relative z-10" },
+                    "当你不再逃避，那滚动的雪球就已经失去了重力。",
+                    React.createElement('span', { className: "text-blue-600 font-black block mt-2" }, "在这里，每一口呼吸都通向自由。")
+                  ),
+                  React.createElement('div', { className: "mt-10 pt-8 border-t border-slate-50 flex items-center justify-between opacity-30 text-[9px] font-black uppercase tracking-[0.2em]" },
+                    React.createElement('span', null, "Perspective"),
+                    React.createElement('span', { className: "h-1.5 w-1.5 rounded-full bg-blue-600" }),
+                    React.createElement('span', null, "Reality"),
+                    React.createElement('span', { className: "h-1.5 w-1.5 rounded-full bg-blue-600" }),
+                    React.createElement('span', null, "Freedom")
+                  )
+                )
+              )
+            )
+          )
+        )
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      React.createElement(React.StrictMode, null,
+        React.createElement(App)
+      )
+    );
+  </script>
+</body>
+</html>
